@@ -50,6 +50,16 @@ export class InstagramAudio {
   @Max(100)
   video_volume?: number;
 }
+export class InstagramLocation {
+  @IsDefined()
+  @IsString()
+  id: string;
+
+  @IsOptional()
+  @IsString()
+  label?: string;
+}
+
 export class InstagramDto {
   @IsIn(['post', 'story'])
   @IsDefined()
@@ -80,4 +90,13 @@ export class InstagramDto {
       'Labels the post as AI generated (Instagram shows the "AI info" label). Works for posts, reels, carousels and stories.',
   })
   made_with_ai?: boolean;
+
+  @Type(() => InstagramLocation)
+  @ValidateNested()
+  @IsOptional()
+  @JSONSchema({
+    description:
+      'Tags a location. id is the Facebook Page ID of a place (search with the Pages Search API), not a free-text name. Works for posts, reels and carousels; ignored for stories.',
+  })
+  location?: InstagramLocation;
 }

@@ -893,6 +893,17 @@ export class InstagramProvider
         const itemAiGenerated =
           madeWithAi && !isCarousel ? `&is_ai_generated=true` : ``;
 
+        // location_id is not supported on stories, and for carousels it goes
+        // on the parent container (created in finalizePost), not the children
+        const location =
+          firstPost?.settings?.location?.id &&
+          !isStory &&
+          firstPost?.media?.length === 1
+            ? `&location_id=${encodeURIComponent(
+                firstPost.settings.location.id
+              )}`
+            : ``;
+
         // audio_configuration is only supported for Reels (single video, not a story)
         // and only with Facebook Login (not Instagram Login / graph.instagram.com)
         const audioConfiguration =
@@ -924,7 +935,7 @@ export class InstagramProvider
           try {
             ({ id: photoId } = await (
               await this.fetch(
-                `https://${type}/${META_GRAPH_API_VERSION}/${id}/media?${mediaType}${altText}${isCarousel}${itemCollaborators}${itemAiGenerated}${trialParams}${audioConfiguration}&access_token=${accessToken}${caption}`,
+                `https://${type}/${META_GRAPH_API_VERSION}/${id}/media?${mediaType}${altText}${isCarousel}${itemCollaborators}${itemAiGenerated}${trialParams}${audioConfiguration}${location}&access_token=${accessToken}${caption}`,
                 {
                   method: 'POST',
                 }
@@ -974,6 +985,9 @@ export class InstagramProvider
               }
             : {}),
           ...(madeWithAi ? { madeWithAi } : {}),
+          ...(firstPost?.settings?.location?.id && !isStory
+            ? { locationId: firstPost.settings.location.id }
+            : {}),
         },
       },
     ];
@@ -989,6 +1003,7 @@ export class InstagramProvider
       carouselId?: string;
       collaborators?: string[];
       madeWithAi?: boolean;
+      locationId?: string;
     },
     integration: Integration
   ): Promise<PendingCheckResponse> {
@@ -1057,6 +1072,7 @@ export class InstagramProvider
       carouselId?: string;
       collaborators?: string[];
       madeWithAi?: boolean;
+      locationId?: string;
     },
     integration: Integration
   ): Promise<PendingCheckResponse> {
@@ -1138,6 +1154,10 @@ export class InstagramProvider
               : ``
           }${
             pendingData.madeWithAi ? `&is_ai_generated=true` : ``
+          }${
+            pendingData.locationId
+              ? `&location_id=${encodeURIComponent(pendingData.locationId)}`
+              : ''
           }&access_token=${accessToken}`,
           {
             method: 'POST',
