@@ -1,0 +1,67 @@
+---
+# Builds this fork's patched Postiz (Instagram location + people tags) as an
+# amd64 image and pushes it to ghcr.io/<owner>/postiz-app:<tag>.
+# Runs on pushes to instagram-tags-* branches, or by hand from the Actions tab.
+name: "Build custom image"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag"
+        required: true
+        default: "v2.26.4-ig"
+  push:
+    branches:
+      - 'instagram-tags-*'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-custom-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # never runs in the upstream repository
+    if: ${{ github.repository_owner != 'gitroomhq' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Image name and tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          tag="${INPUT_TAG:-v2.26.4-ig}"
+          [[ "$tag" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || { echo "not usable as an image tag: $tag" >&2; exit 1; }
+          echo "image=ghcr.io/$owner/postiz-app" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and Push Image
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          docker buildx build --platform linux/amd64 \
+            -f Dockerfile.dev \
+            --build-arg "NEXT_PUBLIC_VERSION=$TAG" \
+            --pull \
+            --provenance=false --sbom=false \
+            -t "$IMAGE:$TAG" -t "$IMAGE:$TAG-${GITHUB_SHA::7}" \
+            --push .
