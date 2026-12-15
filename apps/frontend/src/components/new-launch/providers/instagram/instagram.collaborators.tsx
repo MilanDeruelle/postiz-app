@@ -14,6 +14,7 @@ import { InstagramCollaboratorsTags } from '@gitroom/frontend/components/new-lau
 import { InstagramAudioSelector } from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.audio';
 import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { InstagramImageTags } from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.image.tags';
 import { InstagramPreview } from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.preview';
 const postType = [
   {
@@ -88,6 +89,8 @@ const InstagramCollaborators: FC<{
           />
         </div>
       )}
+
+      <InstagramImageTags isStory={postCurrentType === 'story'} />
 
       {postCurrentType === 'post' && (
         <div className="mt-[18px]">

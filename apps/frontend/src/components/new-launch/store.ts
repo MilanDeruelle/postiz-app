@@ -11,7 +11,12 @@ interface Values {
   id: string;
   content: string;
   delay: number;
-  media: { id: string; path: string; thumbnail?: string }[];
+  media: {
+    id: string;
+    path: string;
+    thumbnail?: string;
+    user_tags?: { username: string; x: number; y: number }[];
+  }[];
 }
 
 export interface Internal {

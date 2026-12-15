@@ -181,6 +181,7 @@ export type MediaContent = {
   type: 'image' | 'video'; // Type of the media content
   path: string;
   alt?: string;
+  user_tags?: { username: string; x: number; y: number }[];
   thumbnail?: string;
   thumbnailTimestamp?: number;
 };

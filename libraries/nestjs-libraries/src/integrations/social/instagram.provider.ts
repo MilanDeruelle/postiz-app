@@ -874,6 +874,21 @@ export class InstagramProvider
             ? `&alt_text=${encodeURIComponent(m.alt)}`
             : ``;
 
+        // user_tags (people tagged on the photo) are only supported on feed
+        // images (single or carousel item), not on videos / reels or stories
+        const userTags =
+          m.user_tags?.length && !isStory && !hasExtension(m.path, 'mp4')
+            ? `&user_tags=${encodeURIComponent(
+                JSON.stringify(
+                  m.user_tags.map((tag) => ({
+                    username: String(tag.username).trim().replace(/^@/, ''),
+                    x: Math.min(1, Math.max(0, Number(tag.x) || 0)),
+                    y: Math.min(1, Math.max(0, Number(tag.y) || 0)),
+                  }))
+                )
+              )}`
+            : ``;
+
         const trialParams = isTrialReel
           ? `&trial_params=${encodeURIComponent(
               JSON.stringify({
@@ -935,7 +950,7 @@ export class InstagramProvider
           try {
             ({ id: photoId } = await (
               await this.fetch(
-                `https://${type}/${META_GRAPH_API_VERSION}/${id}/media?${mediaType}${altText}${isCarousel}${itemCollaborators}${itemAiGenerated}${trialParams}${audioConfiguration}${location}&access_token=${accessToken}${caption}`,
+                `https://${type}/${META_GRAPH_API_VERSION}/${id}/media?${mediaType}${altText}${userTags}${isCarousel}${itemCollaborators}${itemAiGenerated}${trialParams}${audioConfiguration}${location}&access_token=${accessToken}${caption}`,
                 {
                   method: 'POST',
                 }
