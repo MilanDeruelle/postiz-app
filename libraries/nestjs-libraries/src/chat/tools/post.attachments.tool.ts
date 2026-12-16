@@ -43,7 +43,7 @@ If validation fails, the result contains output.errors describing what to fix; t
         attachments: z
           .array(attachment)
           .describe(
-            'The full new list of media of the post, an empty list removes all of it: either an uploaded media URL string, or { path, alt?, thumbnail?, thumbnailTimestamp? } where path is the uploaded media URL, alt is its alt text, thumbnail is the path of an uploaded jpeg/png (returned by uploadFromUrlTool) used as the video thumbnail / cover, and thumbnailTimestamp is the video frame to use as the cover, in milliseconds'
+            'The full new list of media of the post, an empty list removes all of it: either an uploaded media URL string, or { path, alt?, thumbnail?, thumbnailTimestamp?, user_tags? } where path is the uploaded media URL, alt is its alt text, thumbnail is the path of an uploaded jpeg/png (returned by uploadFromUrlTool) used as the video thumbnail / cover, thumbnailTimestamp is the video frame to use as the cover, in milliseconds, and user_tags (Instagram feed images only, at most 20) tags public accounts on the picture as [{ username, x, y }] with x / y from 0 to 1 from the top left corner'
           ),
       }),
       outputSchema: z.object({

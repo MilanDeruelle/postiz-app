@@ -27,8 +27,19 @@ const attachmentUrl = z
     message: validUrlExtension.defaultMessage({} as any),
   });
 
+// People tagged on a feed image (Instagram only, ignored for videos and
+// stories): a public account's username and the tag position, x / y from
+// 0 to 1 measured from the top left corner. Same shape as MediaDto.user_tags.
+export const userTag = z.object({
+  username: z
+    .string()
+    .regex(/^@?[A-Za-z0-9._]{1,30}$/, 'Use an Instagram username'),
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+});
+
 // Attachments are either a plain URL string or { path, alt?, thumbnail?,
-// thumbnailTimestamp? }, the same per-media fields as the public API.
+// thumbnailTimestamp?, user_tags? }, the same per-media fields as the public API.
 export const attachment = z.union([
   attachmentUrl,
   z.object({
@@ -36,6 +47,7 @@ export const attachment = z.union([
     alt: z.string().optional(),
     thumbnail: attachmentUrl.optional(),
     thumbnailTimestamp: z.number().int().min(0).optional(),
+    user_tags: z.array(userTag).max(20).optional(),
   }),
 ]);
 
@@ -47,6 +59,7 @@ export const toMedia = (
         alt?: string;
         thumbnail?: string;
         thumbnailTimestamp?: number;
+        user_tags?: { username: string; x: number; y: number }[];
       }
 ) =>
   typeof a === 'string'
@@ -56,6 +69,15 @@ export const toMedia = (
         alt: a.alt,
         thumbnail: a.thumbnail,
         thumbnailTimestamp: a.thumbnailTimestamp,
+        ...(a.user_tags?.length
+          ? {
+              user_tags: a.user_tags.map((t) => ({
+                username: t.username.trim().replace(/^@/, ''),
+                x: t.x,
+                y: t.y,
+              })),
+            }
+          : {}),
       };
 
 @Injectable()
@@ -128,7 +150,7 @@ If validation fails, the result contains output.errors describing what to fix; t
                     attachments: z
                       .array(attachment)
                       .describe(
-                        'The media of the post: either an uploaded media URL string, or { path, alt?, thumbnail?, thumbnailTimestamp? } where path is the uploaded media URL, alt is its alt text, thumbnail is the path of an uploaded jpeg/png (returned by uploadFromUrlTool) used as the video thumbnail / cover, and thumbnailTimestamp is the video frame to use as the cover, in milliseconds'
+                        'The media of the post: either an uploaded media URL string, or { path, alt?, thumbnail?, thumbnailTimestamp?, user_tags? } where path is the uploaded media URL, alt is its alt text, thumbnail is the path of an uploaded jpeg/png (returned by uploadFromUrlTool) used as the video thumbnail / cover, thumbnailTimestamp is the video frame to use as the cover, in milliseconds, and user_tags (Instagram feed images only, at most 20) tags public accounts on the picture as [{ username, x, y }] with x / y from 0 to 1 from the top left corner'
                       ),
                   })
                 )

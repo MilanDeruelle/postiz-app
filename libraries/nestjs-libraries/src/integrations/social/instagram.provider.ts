@@ -36,6 +36,7 @@ import { hasExtension } from '@gitroom/helpers/utils/has.extension';
 @Rules(
   [
     "Instagram should have at least one attachment, if it's a story, it can have only one picture.",
+    'To tag people or brands on a feed picture, pass the attachment as an object with user_tags: [{ username, x, y }] (public accounts only, at most 20 per picture, x / y from 0 to 1 from the top left corner); tags are ignored for videos and stories.',
     'If the content of the post (text, pictures or video) was made with AI, ask the user if they want to mark it as AI, and set made_with_ai to true only when they say yes.',
   ].join(' ')
 )
